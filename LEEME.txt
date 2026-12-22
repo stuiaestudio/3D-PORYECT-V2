@@ -1,0 +1,32 @@
+TOUR 360° — CÓMO PUBLICARLO EN GITHUB PAGES
+============================================
+
+Contenido de esta carpeta
+- index.html ........ el tour
+- lib/ .............. visor 360° (Pannellum), incluido para no depender de internet
+- media/ ............ panorámicas 360°, fotos y vídeo (de ejemplo, se sustituirán por las reales)
+- .nojekyll ......... archivo vacío necesario para GitHub Pages (no lo borres)
+
+Pasos (unos 5 minutos)
+1. Entra en github.com con tu cuenta (o créala gratis).
+2. Pulsa "New repository". Ponle un nombre, por ejemplo: tour-360
+   Márcalo como "Public" y pulsa "Create repository".
+3. En el repositorio vacío pulsa "uploading an existing file".
+4. Arrastra TODO el contenido de esta carpeta (index.html, lib, media y .nojekyll),
+   no la carpeta entera ni el ZIP. Pulsa "Commit changes".
+   Si .nojekyll no se ve al arrastrar (es un archivo oculto), créalo desde
+   "Add file > Create new file" con ese nombre y sin contenido.
+5. Ve a Settings > Pages.
+   En "Source" elige "Deploy from a branch", rama "main" y carpeta "/ (root)". Guarda.
+6. Espera uno o dos minutos y recarga esa página: aparecerá el enlace, del tipo
+   https://TU-USUARIO.github.io/tour-360/
+   Ese es el enlace que puedes enviar al cliente.
+
+Para verlo en tu ordenador sin subirlo
+- Usa el archivo Tour360_v2_portable.html: se abre con doble clic y lleva todo dentro.
+- Abrir este index.html con doble clic puede no mostrar las panorámicas: los navegadores
+  bloquean cargar imágenes 360° desde archivos sueltos. En GitHub Pages funciona sin problema.
+
+Integración en la web real del cliente
+Copiar esta carpeta dentro de su web (por ejemplo como /tour-360/) y añadir en el menú:
+  <a href="tour-360/index.html" target="_blank" rel="noopener">Tour 360°</a>

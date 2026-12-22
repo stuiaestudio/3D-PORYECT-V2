@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tour 360°</title>
+<meta name="claude:search" content="Maqueta de un tour virtual 360° de una vivienda luminosa junto al mar, con recibidor, salón, cocina y dormitorio recreados en 3D. El visitante gira la vista, avanza por las puertas, sigue su posición en un plano, ve el salón de día o de noche y puede activar un recorrido automático. Incluye fichas con fotos y vídeo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/pannellum.css">
+<style>
+:root{color-scheme:light dark;--ink:#15151a;--soft:#5b5b66;--glass:rgba(255,255,255,.84);--line:rgba(21,21,26,.1);--accent:#2f45ff;--on:#fff;--shadow:0 12px 40px rgba(0,0,0,.22)}
+:root[data-theme=dark],:root:not([data-theme=light]) .x{}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#f2f2f4;--soft:#b4b4bf;--glass:rgba(22,22,28,.82);--line:rgba(255,255,255,.12);--accent:#7d8cff}}
+:root[data-theme=dark]{--ink:#f2f2f4;--soft:#b4b4bf;--glass:rgba(22,22,28,.82);--line:rgba(255,255,255,.12);--accent:#7d8cff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0d0d10;color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid var(--line);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.btn svg{width:18px;height:18px}
+.ico{width:44px;padding:0;justify-content:center}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="wel">
+
+<style>
+#pano{position:fixed;inset:0;background:#0d0d10}
+.pnlm-load-box{background:var(--glass)!important;color:var(--ink)!important;border-radius:16px!important;font-family:Manrope,sans-serif!important}
+.pnlm-load-box p{margin:10px 0!important}
+.pnlm-lbar{border-color:var(--ink)!important}
+.pnlm-panorama-info{display:none!important}
+body.wel .pnlm-hotspot-base{visibility:hidden!important;pointer-events:none!important}.pnlm-lbar-fill{background:var(--accent)!important}
+</style>
+<div id="pano" aria-label="Visor 360°"></div>
+
+<style>
+#welcome{position:fixed;inset:0;z-index:30;display:grid;align-items:end;padding:clamp(20px,5vw,56px);background:linear-gradient(75deg,rgba(10,10,14,.82),rgba(10,10,14,.45) 45%,rgba(10,10,14,0) 75%);color:#fff;transition:opacity .7s ease,visibility .7s}
+#welcome.off{opacity:0;visibility:hidden}
+.wel{max-width:620px}
+@media(max-width:700px){#welcome{background:linear-gradient(180deg,rgba(10,10,14,0) 25%,rgba(10,10,14,.72) 52%,rgba(10,10,14,.9))}}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.01em}
+.brand i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#fff,#cfd5ff);display:block}
+#welcome h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:22px 0 14px;font-weight:700}
+#welcome p{margin:0 0 26px;color:rgba(255,255,255,.86);font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.cta{background:#fff;color:#15151a;border:0;font-weight:700;padding:0 22px}
+.ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.3)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;font-size:14px;color:rgba(255,255,255,.8)}
+.facts b{color:#fff}
+.sample{margin-top:18px;font-size:13px;color:rgba(255,255,255,.65)}
+</style>
+<section id="welcome">
+  <div class="wel">
+    <div class="brand"><i></i>Tu marca</div>
+    <h1>Recorre la vivienda como si estuvieras dentro</h1>
+    <p>Gira la vista en 360°, pasa de una estancia a otra y mira en el plano dónde estás en cada momento.</p>
+    <div class="row">
+      <button class="btn cta" id="start">Empezar el recorrido
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button class="btn ghost" id="auto0">Verlo en automático</button>
+      <button class="btn ghost" id="openRooms2">Ver estancias</button>
+    </div>
+    <div class="facts"><span><b>4</b> estancias</span><span><b>360°</b> panorámicas</span><span><b>Fotos</b> y vídeo</span></div>
+    <div class="sample">Maqueta con una vivienda de ejemplo recreada en 3D. Se sustituirá por las fotos 360° y los vídeos reales.</div>
+  </div>
+</section>
+
+<style>
+#ui{position:fixed;inset:0;z-index:10;pointer-events:none;opacity:0;transition:opacity .6s}
+#ui.on{opacity:1}
+#ui>*{pointer-events:auto}
+.top{position:absolute;top:14px;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.where{display:flex;align-items:center;gap:12px;padding:6px 16px 6px 8px;border-radius:999px;min-height:44px}
+.where .brand i{width:28px;height:28px;background:linear-gradient(135deg,var(--accent),#9aa5ff)}
+.where small{display:block;color:var(--soft);font-size:12px;line-height:1.2}
+.where strong{display:block;font-size:16px;line-height:1.2}
+.acts{display:flex;gap:8px}
+.hint{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:12px 18px;border-radius:999px;display:flex;gap:10px;align-items:center;font-size:14px;transition:opacity .6s;pointer-events:none}
+#ui .hint{pointer-events:none}
+.hint.gone{opacity:0}
+@media(max-width:600px){.lbl{display:none}.where{padding-right:12px}}
+</style>
+<div id="ui">
+  <div class="top">
+    <div class="where glass"><span class="brand"><i></i></span><span><small>Tour 360°</small><strong id="roomName">Recibidor</strong></span></div>
+    <div class="acts">
+      <button class="btn" id="roomInfo" aria-label="Sobre esta estancia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="lbl">Ficha</span></button>
+      <button class="btn" id="openRooms" aria-label="Menú de estancias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span class="lbl">Estancias</span></button>
+      <button class="btn ico" id="full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="btn ico" id="exit" aria-label="Volver al inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </div>
+  <div class="hint glass" id="hint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>Arrastra para mirar alrededor</div>
+
+<style>
+.strip{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;padding:0 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px;border-radius:20px;max-width:100%;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{scroll-snap-align:start;flex:none;display:flex;align-items:center;gap:10px;padding:5px 14px 5px 5px;border-radius:14px;border:1px solid transparent;background:transparent;min-height:48px;transition:background .25s}
+.chip img{width:58px;height:38px;object-fit:cover;border-radius:9px;display:block}
+.chip span{font-weight:600;font-size:14px;white-space:nowrap}
+.chip[aria-current=true]{background:var(--accent);color:#fff}
+.chip:not([aria-current=true]):hover{background:var(--line)}
+</style>
+<style>
+.plan{position:absolute;left:14px;bottom:88px;border-radius:18px;padding:10px 12px;width:236px}
+.plan svg{display:block;width:100%;overflow:visible}
+.plan .r{fill:var(--line);stroke:var(--ink);stroke-width:.13;cursor:pointer;transition:fill .3s}
+.plan .r:focus{outline:none}.plan .r:focus-visible{stroke:var(--accent);stroke-width:.26}
+.plan .r:hover{fill:color-mix(in srgb,var(--accent) 25%,transparent)}
+.plan .r[aria-current=true]{fill:color-mix(in srgb,var(--accent) 38%,transparent)}
+.plan .door{stroke:#fff;stroke-width:.3}.plan .win{stroke:#62b4e6;stroke-width:.24}
+.plan .cone{fill:var(--accent);opacity:.45}.plan .me{fill:var(--accent);stroke:#fff;stroke-width:.12}
+#cone,.plan .me{pointer-events:none}
+.side{position:absolute;right:14px;bottom:88px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#planBtn{position:absolute;left:14px;bottom:88px;display:none}
+@media(max-width:700px){.plan{bottom:140px;width:206px}.plan:not(.on){display:none}#planBtn{display:inline-flex}}
+</style>
+  <button class="btn ico" id="planBtn" aria-label="Mostrar plano" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4zM11 5v6M4 13h9M16 13h4"/></svg></button>
+  <div class="plan glass" id="plan"><svg viewBox="-8.15 -3.75 15.5 9.6" role="group" aria-label="Plano de la vivienda">
+    <rect class="r" data-room="dormitorio" role="button" tabindex="0" aria-label="Dormitorio" x="-7.98" y="-3.46" width="4.92" height="4.5"/>
+    <rect class="r" data-room="salon" role="button" tabindex="0" aria-label="Salón" x="-3.06" y="-2.6" width="6.12" height="5.16"/>
+    <rect class="r" data-room="cocina" role="button" tabindex="0" aria-label="Cocina" x="3.06" y="-3.3" width="4.14" height="4.16"/>
+    <rect class="r" data-room="recibidor" role="button" tabindex="0" aria-label="Recibidor" x="-1.66" y="2.56" width="3.32" height="3.1"/>
+    <path class="door" d="M-3.06-1.68V-.72M3.06-1.68V-.72M-.48 2.56H.48M-.48 5.66H.48"/>
+    <path class="win" d="M-2.3-2.6H1.4M-7-3.46H-4.6M7.2-2.4V-.6"/>
+    <g id="cone"><path class="cone" d="M0 0L-1.7-2.2A2.8 2.8 0 0 1 1.7-2.2Z"/></g><circle class="me" id="me" r=".27"/>
+  </svg></div>
+  <div class="side">
+    <button class="btn" id="night" hidden aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span id="nightT">Ver de noche</span></button>
+    <button class="btn" id="auto" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span id="autoT">Automático</span></button>
+  </div>
+  <nav class="strip" aria-label="Estancias"><div class="chips glass" id="chips"></div></nav>
+</div>
+
+<style>
+#panel{position:fixed;z-index:20;top:72px;right:14px;bottom:86px;width:min(400px,calc(100% - 28px));border-radius:22px;display:flex;flex-direction:column;overflow:hidden;translate:calc(100% + 30px) 0;transition:translate .45s cubic-bezier(.2,.8,.2,1)}
+#panel.open{translate:0 0}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 20px 6px}
+.ph small{color:var(--accent);font-weight:700;font-size:13px}
+.ph h2{margin:2px 0 0;font-size:26px;line-height:1.1}
+.pb{padding:8px 20px 20px;overflow-y:auto}
+.pb p{margin:0 0 14px;color:var(--soft)}
+.feats{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.feats li{display:flex;gap:10px;align-items:baseline}
+.feats li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none;translate:0 -2px}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 6px;scrollbar-width:thin}
+.gal img{scroll-snap-align:start;flex:none;width:86%;aspect-ratio:3/2;object-fit:cover;border-radius:14px;cursor:zoom-in;background:var(--line)}
+.galnav{display:flex;justify-content:space-between;align-items:center;margin:8px 0 14px;color:var(--soft);font-size:13px}
+.galnav div{display:flex;gap:6px}
+.galnav button{width:44px;height:36px;border-radius:999px;border:1px solid var(--line);background:transparent}
+video{width:100%;border-radius:14px;background:#000;display:block;margin-bottom:8px}
+.go{width:100%;justify-content:center;background:var(--accent);color:#fff;border:0;font-weight:700;margin-top:4px}
+@media(max-width:600px){#panel{top:auto;left:8px;right:8px;width:auto;bottom:8px;max-height:72vh;translate:0 calc(100% + 30px)}#panel.open{translate:0 0}}
+</style>
+<aside id="panel" class="glass" aria-live="polite" aria-hidden="true">
+  <div class="ph"><div><small id="pKicker">Estancia</small><h2 id="pTitle">—</h2></div>
+    <button class="btn ico" id="pClose" aria-label="Cerrar ficha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pb" id="pBody"></div>
+</aside>
+
+<style>
+#rooms{position:fixed;inset:0;z-index:40;background:rgba(8,8,12,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+#rooms.open{opacity:1;visibility:visible}
+.rbox{width:min(980px,100%);max-height:calc(100vh - 32px);overflow-y:auto;border-radius:24px;padding:22px}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.rhead h2{margin:0;font-size:clamp(26px,4vw,34px);line-height:1.1}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.rcard{display:block;text-align:left;border:1px solid var(--line);background:transparent;border-radius:18px;padding:0;overflow:hidden;transition:translate .25s,border-color .25s}
+.rcard:hover{translate:0 -3px;border-color:var(--accent)}
+.rcard img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.rcard div{padding:12px 14px 14px}
+.rcard strong{display:block;font-size:17px}
+.rcard span{display:block;color:var(--soft);font-size:14px;line-height:1.4;margin-top:2px}
+.rcard[aria-current=true]{border-color:var(--accent)}
+</style>
+<div id="rooms" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+  <div class="rbox glass">
+    <div class="rhead"><h2 id="rTitle">Elige una estancia</h2>
+      <button class="btn ico" id="rClose" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="rgrid" id="rGrid"></div>
+  </div>
+</div>
+
+<style>
+#lb{position:fixed;inset:0;z-index:50;background:rgba(5,5,8,.92);display:grid;place-items:center;padding:16px;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+#lb.open{opacity:1;visibility:visible}
+#lb img{max-width:100%;max-height:calc(100vh - 100px);border-radius:12px}
+#lb .btn{position:absolute;top:14px;right:14px;color:#fff;background:rgba(255,255,255,.14)}
+#err{position:fixed;z-index:60;left:50%;top:50%;translate:-50% -50%;padding:20px 22px;border-radius:18px;max-width:340px;text-align:center}
+#err p{margin:0 0 14px}
+
+/* puntos interactivos */
+.hs-nav,.hs-info{width:0;height:0}
+.hs{position:absolute;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.hs .dot{display:grid;place-items:center;border-radius:50%;transition:scale .25s}
+.hs-nav .dot{width:54px;height:54px;background:rgba(255,255,255,.22);border:2px solid #fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 22px rgba(0,0,0,.3);animation:pulse 2.4s infinite}
+.hs-nav .dot svg{width:22px;height:22px;color:#fff}
+.hs-info .dot{width:32px;height:32px;background:#fff;color:#15151a;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.hs-info .dot svg{width:16px;height:16px}
+.hs:hover .dot{scale:1.12}
+.hs .tag{padding:6px 12px;border-radius:999px;background:rgba(18,18,24,.72);color:#fff;font:600 13px Manrope,sans-serif;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.hs-info .tag{opacity:0;translate:0 -4px;transition:opacity .25s,translate .25s}
+.hs-info:hover .tag{opacity:1;translate:0 0}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%{box-shadow:0 0 0 16px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+</style>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Foto ampliada"><img id="lbImg" alt=""><button class="btn ico" id="lbClose" aria-label="Cerrar foto"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="err" class="glass" hidden><p id="errMsg">No se ha podido cargar esta estancia.</p><button class="btn" id="errRetry">Reintentar</button></div>
+
+<script src="lib/pannellum.js"></script>
+<script>
+{
+// --- contenido del tour (de ejemplo) ---
+const ROOMS = [
+  {id:'recibidor', name:'Recibidor', yaw:0, short:'Entrada luminosa con consola y espejo.',
+   text:'El primer contacto con la vivienda: un recibidor amplio que distribuye hacia la zona de día.',
+   feats:['Puerta de entrada de seguridad','Consola con espejo','Paso directo al salón'],
+   photos:['recibidor-foto1','recibidor-foto2']},
+  {id:'salon', name:'Salón', yaw:-35, short:'Zona de estar con gran ventanal.',
+   text:'Un salón abierto con ventanal de suelo a techo, terraza con vistas y una zona de estar acogedora.',
+   feats:['Ventanal de 3,7 m de ancho','Suelo de madera natural','Conexión con cocina y dormitorio'],
+   photos:['salon-foto1','salon-foto2','salon-foto3','salon-foto4'], video:'salon-recorrido'},
+  {id:'cocina', name:'Cocina', yaw:25, short:'Cocina con isla central y mucha luz.',
+   text:'Cocina equipada con isla central, frente completo de armarios y ventana con vistas.',
+   feats:['Isla con tres taburetes','Encimera de piedra clara','Frigorífico panelado'],
+   photos:['cocina-foto1','cocina-foto2','cocina-foto3']},
+  {id:'dormitorio', name:'Dormitorio', yaw:-68, short:'Dormitorio principal con armario.',
+   text:'Dormitorio principal tranquilo, con cama de matrimonio, mesillas y armario de pared a pared.',
+   feats:['Armario empotrado','Ventana con vistas','Tocador con espejo'],
+   photos:['dormitorio-foto1','dormitorio-foto2','dormitorio-foto3']}
+];
+const INFO = {
+  entrada:{t:'Puerta de entrada',d:'Acceso principal a la vivienda desde el rellano.'},
+  consola:{t:'Consola y espejo',d:'Rincón práctico para dejar las llaves al entrar.',photo:'recibidor-foto1'},
+  ventanal:{t:'Gran ventanal',d:'Luz natural durante todo el día y vistas despejadas.',photo:'salon-foto3'},
+  estar:{t:'Zona de estar',d:'Sofá, mesa de centro y alfombra frente al mueble de televisión.',photo:'salon-foto1'},
+  isla:{t:'Isla central',d:'Superficie de trabajo y barra para tres personas.',photo:'cocina-foto1'},
+  luz:{t:'Ventana de la cocina',d:'Luz natural sobre la zona de trabajo.',photo:'cocina-foto3'},
+  armario:{t:'Armario empotrado',d:'Almacenaje de pared a pared con puertas de madera.',photo:'dormitorio-foto2'},
+  ventana:{t:'Ventana del dormitorio',d:'Banco de lectura junto a la ventana, con vistas.'},
+  video:{t:'Vídeo del salón',d:'Un recorrido en vídeo por la estancia.',video:'salon-recorrido'}
+};
+const HOT = {"recibidor": [["scene", "salon", [0.0, -17.1], 0], ["info", "entrada", [180.0, -9.4]], ["info", "consola", [-80.2, -20.5]]], "salon": [["scene", "recibidor", [-171.2, -10.6], 180], ["scene", "cocina", [72.0, -11.3], 70], ["scene", "dormitorio", [-76.4, -8.7], -80], ["info", "ventanal", [-22.2, 4.8]], ["info", "estar", [-115.3, -14.2]], ["info", "video", [119.6, -3.0]]], "cocina": [["scene", "salon", [-105.0, -15.3], -90], ["info", "isla", [162.9, -24.8]], ["info", "luz", [95.2, 3.9]]], "dormitorio": [["scene", "salon", [95.7, -20.2], 95], ["info", "armario", [-156.8, -1.5]], ["info", "ventana", [-30.2, 1.2]]]};
+
+const $ = id => document.getElementById(id);
+const M = n => 'media/' + n + '.jpg';
+const byId = id => ROOMS.find(r => r.id === id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>';
+const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+
+function tip(div, a) {
+  div.innerHTML = '';
+  const w = document.createElement('div');
+  w.className = 'hs';
+  w.setAttribute('role', 'button');
+  w.setAttribute('tabindex', '0');
+  w.setAttribute('aria-label', a.label);
+  w.innerHTML = '<span class="dot">' + a.icon + '</span><span class="tag">' + esc(a.label) + '</span>';
+  w.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); a.go(); } });
+  w.addEventListener('click', e => { e.stopPropagation(); a.go(); });
+  div.appendChild(w);
+}
+
+const scenes = {};
+for (const r of ROOMS) {
+  scenes[r.id] = {
+    panorama: M(r.id + '-360'), yaw: r.yaw, pitch: -4,
+    hotSpots: HOT[r.id].map(h => {
+      if (h[0] === 'scene') {
+        const to = byId(h[1]);
+        return {type:'info', pitch:h[2][1], yaw:h[2][0], cssClass:'hs-nav',
+                createTooltipFunc:tip, createTooltipArgs:{kind:'nav', icon:ARROW, label:'Ir a ' + to.name, go:() => goTo(h[1], h[3])}};
+      }
+      const it = INFO[h[1]];
+      return {type:'info', pitch:h[2][1], yaw:h[2][0], cssClass:'hs-info',
+              createTooltipFunc:tip, createTooltipArgs:{kind:'info', icon:it.video ? PLAY : PLUS, label:it.t, go:() => openInfo(h[1])}};
+    })
+  };
+}
+
+scenes['salon-noche'] = {...scenes.salon, panorama: M('salon-noche-360')};
+
+const start = location.hash.slice(1);
+const first = byId(start) ? start : 'salon';
+const viewer = pannellum.viewer('pano', {
+  default:{firstScene:first, sceneFadeDuration:900, autoLoad:true, showControls:false, compass:false,
+           minHfov:50, maxHfov:120, hfov:108, autoRotate:-1.6, autoRotateInactivityDelay:-1, strings:{loadingLabel:'Cargando…'}},
+  scenes
+});
+
+let current = first, inTour = false, isNight = false, walking = false;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const FOV = () => innerWidth < innerHeight ? 78 : 104;
+// si la estancia está al lado, la cámara avanza hacia la puerta; si no, funde directamente
+function goTo(id, yaw) {
+  if (!byId(id) || walking) return;
+  closeRooms(); closePanel();
+  if (id === current) { if (yaw !== undefined) viewer.setYaw(yaw); return; }
+  const door = HOT[current].find(h => h[0] === 'scene' && h[1] === id);
+  const load = y => { walking = false; viewer.loadScene(id, -4, y, FOV()); };
+  viewer.stopAutoRotate();
+  if (!door || calm || !inTour) return load(yaw ?? byId(id).yaw);
+  walking = true;
+  viewer.lookAt(-5, door[2][0], 50, 1100, () => load(door[3]));
+}
+viewer.on('scenechange', sc => {
+  const id = sc.replace('-noche', '');
+  current = id; isNight = sc !== id;
+  $('night').hidden = id !== 'salon'; $('night').setAttribute('aria-pressed', isNight);
+  $('nightT').textContent = isNight ? 'Ver de día' : 'Ver de noche';
+  $('roomName').textContent = byId(id).name;
+  for (const c of document.querySelectorAll('[data-room]')) c.setAttribute('aria-current', c.dataset.room === id);
+  if (inTour) try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  document.querySelector('.chip[aria-current=true]')?.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
+});
+viewer.on('load', () => {
+  $('err').hidden = true;
+  // carga progresiva: precarga las estancias conectadas
+  for (const h of HOT[current]) if (h[0] === 'scene') { const i = new Image(); i.src = M(h[1] + '-360'); }
+});
+viewer.on('error', () => { $('err').hidden = false; });
+$('errRetry').onclick = () => { $('err').hidden = true; viewer.loadScene(isNight ? 'salon-noche' : current); };
+
+// día y noche
+$('night').onclick = () => { stopAuto(); viewer.loadScene(isNight ? 'salon' : 'salon-noche', viewer.getPitch(), viewer.getYaw(), viewer.getHfov()); };
+
+// plano: posición y dirección de la mirada
+const POS = {"recibidor": [0, 4.35], "salon": [0.45, -0.35], "cocina": [5.0, -1.72], "dormitorio": [-4.55, -1.35]};
+(function draw() {
+  const p = POS[current], y = viewer.getYaw() || 0;
+  $('cone').setAttribute('transform', `translate(${p}) rotate(${y})`);
+  $('me').setAttribute('transform', `translate(${p})`);
+  requestAnimationFrame(draw);
+})();
+$('planBtn').onclick = () => $('planBtn').setAttribute('aria-expanded', $('plan').classList.toggle('on'));
+$('plan').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.room) { e.preventDefault(); stopAuto(); goTo(e.target.dataset.room); } });
+
+// recorrido automático: gira en cada estancia y pasa a la siguiente
+let timers = [], autoOn = false;
+const ROUTE = ['recibidor', 'salon', 'cocina', 'salon', 'dormitorio'];
+function stopAuto() {
+  if (!autoOn) return;
+  autoOn = false; timers.forEach(clearTimeout); timers = []; viewer.stopAutoRotate();
+  $('auto').setAttribute('aria-pressed', false); $('autoT').textContent = 'Automático';
+}
+function startAuto() {
+  stopAuto(); autoOn = true; closePanel(); closeRooms();
+  $('auto').setAttribute('aria-pressed', true); $('autoT').textContent = 'Parar';
+  const step = i => {
+    if (!autoOn) return;
+    if (i >= ROUTE.length) return stopAuto();
+    goTo(ROUTE[i]);
+    const short = i === 3;
+    timers = [setTimeout(() => autoOn && viewer.startAutoRotate(i % 2 ? -14 : 14), 2600), setTimeout(() => step(i + 1), short ? 7000 : 13000)];
+  };
+  step(0);
+}
+$('auto').onclick = () => autoOn ? stopAuto() : startAuto();
+$('auto0').onclick = () => { enter(false); startAuto(); };
+$('pano').addEventListener('pointerdown', e => stopAuto());
+
+// bienvenida
+function enter(openMenu) {
+  inTour = true;
+  viewer.stopAutoRotate();
+  $('welcome').classList.add('off');
+  document.body.classList.remove('wel');
+  $('ui').classList.add('on');
+  try { history.replaceState(null, '', '#' + current); } catch (e) {}
+  if (openMenu) openRooms();
+  setTimeout(() => $('hint').classList.add('gone'), 3500);
+}
+$('start').onclick = () => { goTo('recibidor', 0); enter(false); viewer.setHfov(FOV()); };
+$('openRooms2').onclick = () => enter(true);
+$('exit').onclick = () => {
+  stopAuto(); inTour = false; closePanel(); closeRooms();
+  $('ui').classList.remove('on'); $('welcome').classList.remove('off');
+  document.body.classList.add('wel');
+  viewer.startAutoRotate(-1.6);
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+};
+if (byId(start)) enter(false);
+$('pano').addEventListener('pointerdown', () => $('hint').classList.add('gone'));
+
+// tira de estancias + menú
+$('chips').innerHTML = ROOMS.map(r => `<button class="chip" data-room="${r.id}" aria-current="${r.id === current}"><img src="${M(r.id + '-preview')}" alt="" loading="lazy"><span>${esc(r.name)}</span></button>`).join('');
+$('rGrid').innerHTML = ROOMS.map(r => `<button class="rcard" data-room="${r.id}" aria-current="${r.id === current}"><img src="${M(r.id + '-preview')}" alt="" loading="lazy"><div><strong>${esc(r.name)}</strong><span>${esc(r.short)}</span></div></button>`).join('');
+document.addEventListener('click', e => { const b = e.target.closest('[data-room]'); if (b) { stopAuto(); goTo(b.dataset.room); } });
+function openRooms() { $('rooms').classList.add('open'); $('rClose').focus(); }
+function closeRooms() { $('rooms').classList.remove('open'); }
+$('openRooms').onclick = openRooms; $('rClose').onclick = closeRooms;
+$('rooms').addEventListener('click', e => { if (e.target.id === 'rooms') closeRooms(); });
+
+// fichas
+function gallery(list) {
+  if (!list?.length) return '';
+  return `<div class="gal" id="gal">${list.map(p => `<img src="${M(p)}" alt="" loading="lazy" data-full="${M(p)}">`).join('')}</div>
+    <div class="galnav"><span>${list.length} fotos</span><div><button data-g="-1" aria-label="Foto anterior">‹</button><button data-g="1" aria-label="Foto siguiente">›</button></div></div>`;
+}
+const vid = v => `<video controls playsinline preload="none" poster="${M('salon-foto3')}" src="media/${v}.mp4"></video>`;
+function showPanel(kicker, title, html) {
+  $('pKicker').textContent = kicker; $('pTitle').textContent = title; $('pBody').innerHTML = html;
+  $('panel').classList.add('open'); $('panel').setAttribute('aria-hidden', 'false'); $('pClose').focus();
+}
+function closePanel() {
+  $('panel').classList.remove('open'); $('panel').setAttribute('aria-hidden', 'true');
+  $('pBody').querySelector('video')?.pause();
+}
+function openInfo(key) {
+  const it = INFO[key];
+  showPanel(byId(current).name, it.t, `<p>${esc(it.d)}</p>${it.video ? vid(it.video) : ''}${it.photo ? gallery([it.photo]) : ''}`);
+}
+$('roomInfo').onclick = () => {
+  const r = byId(current);
+  const links = HOT[current].filter(h => h[0] === 'scene').map(h => `<button class="btn go" data-room="${h[1]}">Ir a ${esc(byId(h[1]).name)}</button>`).join('');
+  showPanel('Estancia', r.name, `<p>${esc(r.text)}</p><ul class="feats">${r.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>${gallery(r.photos)}${r.video ? vid(r.video) : ''}${links}`);
+};
+$('pClose').onclick = closePanel;
+$('pBody').addEventListener('click', e => {
+  const g = e.target.closest('[data-g]');
+  if (g) { const el = $('gal'); el.scrollBy({left: +g.dataset.g * el.clientWidth * .86, behavior:'smooth'}); return; }
+  const im = e.target.closest('img[data-full]');
+  if (im) { $('lbImg').src = im.dataset.full; $('lb').classList.add('open'); $('lbClose').focus(); }
+});
+$('lbClose').onclick = () => $('lb').classList.remove('open');
+$('lb').addEventListener('click', e => { if (e.target.id === 'lb') $('lb').classList.remove('open'); });
+
+$('full').onclick = () => {
+  try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+};
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if ($('lb').classList.contains('open')) $('lb').classList.remove('open');
+  else if ($('rooms').classList.contains('open')) closeRooms();
+  else closePanel();
+});
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (byId(h) && h !== current) goTo(h); });
+}
+</script>
+</body>
+</html>
